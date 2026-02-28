@@ -1,5 +1,5 @@
 // access.js
-const API_URL = "http://localhost:3000";
+const API_URL = "";
 
 const els = {
   back: document.getElementById("btn-back"),
@@ -185,16 +185,31 @@ async function loadData() {
 const chatMessages = [
   {
     role: "system",
-    content:
-      "Bạn là trợ lý của trang Admin quản lý truy cập. Trả lời ngắn gọn, ưu tiên phân tích dữ liệu truy cập và gợi ý hành động an toàn.",
+    content: "Bạn là trợ lý của trang Admin quản lý truy cập. Trả lời NGẮN GỌN nhưng có cấu trúc rõ ràng, dễ đọc.\n\nYêu cầu định dạng:\n- Mỗi ý xuống dòng riêng.\n- Ưu tiên gạch đầu dòng (-) và đánh số khi cần.\n- Nếu có: chia các mục: TÓM TẮT / PHÁT HIỆN / KHUYẾN NGHỊ / CẢNH BÁO.\n- Tránh viết một đoạn dài liền nhau.",
   },
 ];
 
+function formatForDisplay(text) {
+  let t = String(text ?? "");
+  // chuẩn hóa xuống dòng
+  t = t.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  // gọn khoảng trắng cuối dòng + giới hạn dòng trống
+  t = t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+
+  // Nếu AI trả về 1 đoạn dài không có \n thì tự chẻ theo câu để dễ đọc
+  if (!t.includes("\n") && t.length > 180) {
+    t = t.replace(/([.!?])\s+(?=\S)/g, "$1\n");
+  }
+
+  return t.trim();
+}
+
 function addChat(role, content) {
+
   const div = document.createElement("div");
   div.className = "bubble" + (role === "user" ? " me" : "");
   div.innerHTML = `<div class="role">${role.toUpperCase()}</div><div class="content"></div>`;
-  div.querySelector(".content").textContent = content;
+  div.querySelector(".content").textContent = formatForDisplay(content);
   els.chatLog.appendChild(div);
   els.chatLog.scrollTop = els.chatLog.scrollHeight;
 }
